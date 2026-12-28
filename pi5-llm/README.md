@@ -10,14 +10,18 @@ Use [Raspberry Pi Imager](https://www.raspberrypi.com/software/) to prepare SD c
 
 Run as your normal user (**do not** run with `sudo`):
 
-Clones the SD card to the NVMe SSD, shuts down, and automatically finishes installing `llama.cpp` and downloading models on the first SSD boot:
+1. Clone the SD card to the NVMe SSD. The Pi shuts down when the clone is complete:
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/rasmusselsmark/rpi-setup/main/pi5-llm/setup.sh | bash -s -- --auto-resume
-```
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/rasmusselsmark/rpi-setup/main/pi5-llm/setup.sh | bash
+   ```
 
-1. Wait for the Pi to shut down, then remove the microSD card and power it back on.
-1. Monitor the background build and model downloads
+1. Remove the microSD card and power the Pi back on. It now boots from the SSD.
+1. Log in and run the script again to build `llama.cpp`, download models, and start `llama-server`:
+
+   ```bash
+   ~/setup.sh
+   ```
 
 ## Access the LLM UI
 

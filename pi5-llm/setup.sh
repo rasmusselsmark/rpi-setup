@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Replace <your-user> and <your-repo> with your GitHub username and repo name
 GH_RAW_HOST="raw.githubusercontent.com"
 GH_USER="rasmusselsmark"
 GH_REPO="rpi-setup"
@@ -13,18 +12,6 @@ if [[ "$EUID" -eq 0 ]]; then
   echo "  $0 ${*}"
   exit 1
 fi
-
-AUTO_RESUME=false
-for arg in "$@"; do
-  case "$arg" in
-    --auto-resume) AUTO_RESUME=true ;;
-    *)
-      echo "Unknown option: $arg"
-      echo "Usage: $0 [--auto-resume]"
-      exit 1
-      ;;
-  esac
-done
 
 # 2. Ensure a persistent executable copy exists at ~/setup.sh (even when run via `curl | bash`)
 SCRIPT_PATH="$HOME/setup.sh"
@@ -57,41 +44,8 @@ if [[ "$ROOT_DEV" == /dev/mmcblk* ]]; then
   sudo rpi-eeprom-update -a
   sudo rpi-clone nvme0n1 -U
 
-  # Optional: Install a one-shot systemd unit onto the cloned SSD so Part 2 runs automatically on first boot
-  if [[ "$AUTO_RESUME" == true ]]; then
-    echo "==> Configuring auto-resume service on cloned SSD..."
-    SSD_MNT=$(mktemp -d)
-    sudo mount /dev/nvme0n1p2 "$SSD_MNT"
-
-    sudo tee "$SSD_MNT/etc/systemd/system/pi5-llm-resume.service" >/dev/null <<EOF
-[Unit]
-Description=Resume Pi 5 LLM Setup (Part 2) on First SSD Boot
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-Type=oneshot
-User=$USER
-WorkingDirectory=$HOME
-ExecStart=/usr/bin/env bash -lc '$SCRIPT_PATH >> $HOME/setup-part2.log 2>&1'
-ExecStartPost=/usr/bin/sudo /bin/systemctl disable pi5-llm-resume.service
-ExecStartPost=/usr/bin/sudo /bin/rm -f /etc/systemd/system/pi5-llm-resume.service
-
-[Install]
-WantedBy=multi-user.target
-EOF
-
-    sudo mkdir -p "$SSD_MNT/etc/systemd/system/multi-user.target.wants"
-    sudo ln -sf /etc/systemd/system/pi5-llm-resume.service \
-      "$SSD_MNT/etc/systemd/system/multi-user.target.wants/pi5-llm-resume.service"
-
-    sudo umount "$SSD_MNT"
-    rmdir "$SSD_MNT"
-    echo "==> Auto-resume enabled. Part 2 will run automatically after reboot (log: ~/setup-part2.log)."
-  fi
-
   echo "==> Clone complete. Shutting down now..."
-  echo "==> Remove the SD card and power the Raspberry Pi 5 back on."
+  echo "==> Remove the SD card, power the Raspberry Pi 5 back on, then run: $SCRIPT_PATH"
   sudo shutdown now
   exit 0
 fi
