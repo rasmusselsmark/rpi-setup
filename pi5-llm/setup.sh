@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Replace <your-user> and <your-repo> with your GitHub username and repo name
-GH_RAW_HOST="githubusercontent.com"
+GH_RAW_HOST="raw.githubusercontent.com"
 GH_USER="rasmusselsmark"
 GH_REPO="rpi-setup"
 REPO_RAW_URL="https://${GH_RAW_HOST}/${GH_USER}/${GH_REPO}/main/pi5-llm/setup.sh"
